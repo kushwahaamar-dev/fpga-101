@@ -104,3 +104,12 @@ Follow these steps exactly to upload the Rocket Controller design.
   - Instantly returns to **9**, LED turns **OFF**.
 
 Enjoy your rocket launch controller!
+
+## Running the checks
+
+```bash
+pip install z3-solver
+python verify/invariants.py
+```
+
+`verify/invariants.py` uses the Z3 solver to check the core logic.
