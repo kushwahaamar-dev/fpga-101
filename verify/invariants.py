@@ -44,17 +44,14 @@ def fsm_next(state, count, counter, b1_pressed, b2_reset, clk_div):
     div_max = clk_div - 1
     tick = counter == div_max
 
-    # S_INIT
     init_state = z3.If(b1_pressed, S_COUNT, S_INIT)
     init_count = 9
     init_counter = 0
 
-    # S_COUNT
     count_state = z3.If(z3.And(tick, count == 0), S_LAUNCH, S_COUNT)
     count_val_next = z3.If(z3.And(tick, count != 0), count - 1, count)
     count_counter = z3.If(tick, 0, counter + 1)
 
-    # S_LAUNCH
     launch_state = S_LAUNCH
     launch_count = 0
     launch_counter = 0
@@ -250,7 +247,7 @@ def main():
 
     # 7. Debouncer inductive counter bounds & single-cycle pulse guarantee
     cycles = z3.Int("CYCLES")
-    s0, s1, cl, pr, btn_n = z3.Bools("s0 s1 cl pr btn_n")
+    s1, cl, pr = z3.Bools("s1 cl pr")
     cnt = z3.Int("cnt")
     max_cnt = cycles - 1
     cl_n = z3.If(z3.And(s1 != cl, cnt == max_cnt), s1, cl)
@@ -273,7 +270,7 @@ def main():
     # 7c. Debouncer glitch rejection BMC (CYCLES=4): any glitch of 1..3 cycles never asserts clean
     cyc_val = 4
     s_gl = z3.Solver()
-    s0_t, s1_t, cl_t, pr_t = False, False, False, False
+    s0_t, s1_t, cl_t = False, False, False
     cnt_t = 0
     glitch_len = 3
     btn_seq = [z3.Bool(f"btn_{t}") for t in range(10)]
@@ -286,10 +283,9 @@ def main():
         btn = btn_seq[t]
         ns0 = z3.Not(btn)
         ns1 = s0_t
-        npr = cl_t
         ncl = z3.If(z3.And(s1_t != cl_t, cnt_t == cyc_val - 1), s1_t, cl_t)
         ncnt_d = z3.If(z3.Or(s1_t == cl_t, cnt_t == cyc_val - 1), 0, cnt_t + 1)
-        s0_t, s1_t, cl_t, pr_t, cnt_t = ns0, ns1, ncl, npr, ncnt_d
+        s0_t, s1_t, cl_t, cnt_t = ns0, ns1, ncl, ncnt_d
         bad.append(cl_t)
     s_gl.add(z3.Or(*bad))
     if s_gl.check() == z3.unsat:

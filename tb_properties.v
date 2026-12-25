@@ -1,10 +1,6 @@
 // Randomized property & regression testbench for rocket_controller.
 //
-// Git bug-history audit:
-//   `git log` contains 0 bug-fix commits (4 commits total: initial uploads,
-//   README creation, and removal of an unused PDF).
-//   This testbench covers all core FSM/countdown/debounce invariants plus
-//   regressions for latent RTL bugs identified during audit of HEAD:
+// Regression coverage for latent RTL bugs:
 //     1. Uninitialized debouncer/output regs causing X-propagation at t=0
 //     2. Free-running 1Hz divider causing non-deterministic first-tick jitter
 //     3. Missing `default:` recovery from illegal state 2'b11
@@ -61,7 +57,6 @@ module tb_properties;
     reg [1:0] prev_state;
     reg [3:0] prev_count;
     reg       prev_b2_reset;
-    reg       prev_b1_pressed;
     reg       check_temporal = 1'b0;
 
     function [6:0] expected_seg(input [3:0] d);
@@ -186,7 +181,6 @@ module tb_properties;
             prev_state      = dut.current_state;
             prev_count      = dut.count_val;
             prev_b2_reset   = dut.b2_reset;
-            prev_b1_pressed = dut.b1_pressed;
             #5 sysclk = 1'b1;
             #5 sysclk = 1'b0;
             total_cycles = total_cycles + 1;
