@@ -317,7 +317,7 @@ def main():
 
     if not ok:
         sys.exit(1)
-    print("ALL 13 FORMAL PROOFS PASSED (0 counterexamples on fixed RTL).")
+    print("ALL FORMAL PROOFS PASSED (0 counterexamples on fixed RTL).")
 
 
 if __name__ == "__main__":
